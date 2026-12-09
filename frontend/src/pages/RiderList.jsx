@@ -30,7 +30,11 @@ export default function RiderList() {
     API.get("/riders/list", { params: { status: "" } })
       .then((res) => setAllRiders(res.data))
       .catch((err) => console.error(err));
-    fetchRiders();
+
+    API.get("/riders/list", { params: initialFilters })
+      .then((res) => setRiders(res.data))
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
   }, []);
 
   const handleChange = (e) => {
@@ -68,7 +72,7 @@ export default function RiderList() {
           <div style={styles.topRow}>
             <div>
               <h2 style={styles.title}>Rider List</h2>
-              <p style={styles.count}>Total Riders Count: {riders.length}</p>
+              <p style={styles.count}>Total Riders Count: {allRiders.length}</p>
             </div>
             <button
               style={styles.addBtn}

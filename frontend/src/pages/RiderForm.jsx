@@ -38,14 +38,6 @@ export default function RiderForm() {
   const [companies, setCompanies] = useState([]);
 
   useEffect(() => {
-    if (isEdit) {
-      API.get(`/riders/${id}`)
-        .then((res) => setForm(res.data))
-        .catch(() => setError("Failed to load rider data"));
-    }
-  }, [id]);
-
-  useEffect(() => {
     API.get("/companies/list")
       .then((res) => setCompanies(res.data))
       .catch((err) => console.error(err));
@@ -55,7 +47,7 @@ export default function RiderForm() {
         .then((res) => setForm(res.data))
         .catch(() => setError("Failed to load rider data"));
     }
-  }, [id]);
+  }, [id, isEdit]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;

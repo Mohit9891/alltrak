@@ -6,9 +6,24 @@ import RiderList from "./pages/RiderList";
 import CompanyForm from "./pages/CompanyForm";
 import Register from "./pages/Register";
 
+const isTokenValid = (token) => {
+  if (!token) return false;
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { exp } = JSON.parse(atob(payload));
+    return typeof exp === "number" && exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+};
+
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem("token");
-  return token ? children : <Navigate to="/" />;
+  if (isTokenValid(token)) return children;
+
+  localStorage.removeItem("token");
+  localStorage.removeItem("username");
+  return <Navigate to="/" replace />;
 };
 
 function App() {

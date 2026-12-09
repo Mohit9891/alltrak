@@ -4,29 +4,49 @@ const db = require('../config/db');
 
 exports.register = async (req, res) => {
   const { username, password, full_name } = req.body;
+
+  if (!username || !password || !full_name) {
+    return res.status(400).json({ message: 'Full name, username and password are required' });
+  }
+
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
     db.query(
       'INSERT INTO admins (username, password, full_name) VALUES (?, ?, ?)',
       [username, hashedPassword, full_name],
       (err, result) => {
-        if (err) return res.status(500).json({ message: err.message });
+        if (err) {
+          if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ message: 'Username already exists' });
+          }
+          console.error(err);
+          return res.status(500).json({ message: 'Internal server error' });
+        }
         res.status(201).json({ message: 'Admin registered successfully' });
       }
     );
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: 'Internal server error' });
   }
 };
 
 exports.login = async (req, res) => {
   const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res.status(400).json({ message: 'Username and password are required' });
+  }
+
   try {
     db.query(
       'SELECT * FROM admins WHERE username = ?',
       [username],
       async (err, results) => {
-        if (err) return res.status(500).json({ message: err.message });
+        if (err) {
+          console.error(err);
+          return res.status(500).json({ message: 'Internal server error' });
+        }
         if (results.length === 0)
           return res.status(401).json({ message: 'Invalid credentials' });
 
@@ -45,6 +65,7 @@ exports.login = async (req, res) => {
       }
     );
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: 'Internal server error' });
   }
 };
